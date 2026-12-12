@@ -1,12 +1,11 @@
 import argparse
 import csv
+from pathlib import Path
 
-from .isa import NAME_TO_OP
+from .isa import NAME_TO_OP, encode_instruction
 
 
 def parse_program(path: str) -> list[dict]:
-    """Читает CSV и возвращает IR: список словарей с полями
-    line, op, A, B, C."""
     ir: list[dict] = []
     with open(path, encoding="utf-8", newline="") as f:
         for line_no, raw in enumerate(f, 1):
@@ -46,29 +45,47 @@ def parse_program(path: str) -> list[dict]:
     return ir
 
 
+def assemble_ir(ir: list[dict]) -> bytes:
+    return b"".join(encode_instruction(ins) for ins in ir)
+
+
+def assemble_program(path: str) -> tuple[list[dict], bytes]:
+    ir = parse_program(path)
+    return ir, assemble_ir(ir)
+
+
 def print_ir(ir: list[dict]) -> None:
     for i, ins in enumerate(ir):
         print(f"{i}: A={ins['A']}, B={ins['B']}, C={ins['C']}")
 
 
+def print_bytes(data: bytes) -> None:
+    for i in range(0, len(data), 5):
+        chunk = data[i:i + 5]
+        print(", ".join(f"0x{b:02X}" for b in chunk))
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(
-        description="Ассемблер UVM (этап 1: только IR)"
+        description="Ассемблер UVM"
     )
     parser.add_argument("input", help="CSV-файл ассемблера")
-    parser.add_argument("output", help="выходной бинарный файл (этап 2)")
+    parser.add_argument("output", help="выходной бинарный файл")
     parser.add_argument(
         "--test", action="store_true", help="режим тестирования"
     )
     args = parser.parse_args(argv)
 
-    ir = parse_program(args.input)
+    ir, binary = assemble_program(args.input)
+    Path(args.output).write_bytes(binary)
 
     if args.test:
         print("IR:")
         print_ir(ir)
-    else:
-        print(f"parsed {len(ir)} instructions")
+        print("BYTES:")
+        print_bytes(binary)
+
+    print(f"size={len(binary)} bytes")
 
 
 if __name__ == "__main__":
