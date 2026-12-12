@@ -69,3 +69,8 @@ def test_stage3_dump_json():
             "204": 50,
         },
     }
+@pytest.mark.stage4
+def test_stage4_sqrt():
+    vm = run_prog("sqrt.csv")
+    assert vm.get(101) == 9
+    assert vm.get(102) == 12

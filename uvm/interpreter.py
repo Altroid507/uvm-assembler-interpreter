@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+import math
 
 from .isa import decode_instruction
 
@@ -41,6 +42,9 @@ class UVM:
 
         elif op == "write":
             self.set(C, self.get(B))
+
+        elif op == "sqrt":
+            self.set(C, math.isqrt(max(0, self.get(B))))
 
         else:
             raise NotImplementedError(f"op {op} not implemented yet")
