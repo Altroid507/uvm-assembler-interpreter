@@ -100,11 +100,21 @@ python -m uvm.assembler <input.csv> <output.bin> [--test]
 
 ### Интерпретатор
 
-Появится на этапе 3:
-
 ```bash
 python -m uvm.interpreter <input.bin> <dump.json> --dump-range 0:32
 ```
+
+Дамп памяти сохраняется в JSON в формате:
+
+```json
+{
+  "dump_range": [0, 32],
+  "data_memory": { "0": 0, "1": 0, "...": 0 }
+}
+```
+
+`--dump-range` задаётся как `start:end` (включительно), числа
+поддерживают `0x`-нотацию.
 
 ## Тесты
 

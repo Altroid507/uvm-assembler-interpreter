@@ -1,0 +1,10 @@
+load_const,100,10
+load_const,101,20
+load_const,102,30
+load_const,103,40
+load_const,104,50
+write,100,200
+write,101,201
+write,102,202
+write,103,203
+write,104,204

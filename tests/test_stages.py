@@ -3,8 +3,16 @@ from pathlib import Path
 import pytest
 
 from uvm.assembler import parse_program, assemble_program
+from uvm.interpreter import UVM
 
 DATA = Path(__file__).parent / "data"
+
+
+def run_prog(name: str) -> UVM:
+    _, binary = assemble_program(DATA / name)
+    vm = UVM(binary)
+    vm.run()
+    return vm
 
 
 @pytest.mark.stage1
@@ -30,3 +38,34 @@ def test_stage2_spec_bytes():
     )
     assert binary == expected
     assert len(binary) == 20
+
+
+@pytest.mark.stage3
+def test_stage3_copy_array():
+    vm = run_prog("copy_array.csv")
+    assert [vm.get(a) for a in range(100, 105)] == [10, 20, 30, 40, 50]
+    assert [vm.get(a) for a in range(200, 205)] == [10, 20, 30, 40, 50]
+
+
+@pytest.mark.stage3
+def test_stage3_read_indirect():
+    vm = run_prog("read_indirect.csv")
+    assert vm.get(300) == 77
+    assert vm.get(400) == 300
+    assert vm.get(500) == 77
+
+
+@pytest.mark.stage3
+def test_stage3_dump_json():
+    vm = run_prog("copy_array.csv")
+    dump = vm.dump(200, 204)
+    assert dump == {
+        "dump_range": [200, 204],
+        "data_memory": {
+            "200": 10,
+            "201": 20,
+            "202": 30,
+            "203": 40,
+            "204": 50,
+        },
+    }
