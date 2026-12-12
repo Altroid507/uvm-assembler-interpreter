@@ -1,0 +1,14 @@
+load_const,1000,0
+load_const,1001,1
+load_const,1002,4
+load_const,1003,9
+load_const,1004,16
+load_const,1005,25
+load_const,1006,36
+sqrt,1000,1000
+sqrt,1001,1001
+sqrt,1002,1002
+sqrt,1003,1003
+sqrt,1004,1004
+sqrt,1005,1005
+sqrt,1006,1006

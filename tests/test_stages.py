@@ -74,3 +74,15 @@ def test_stage4_sqrt():
     vm = run_prog("sqrt.csv")
     assert vm.get(101) == 9
     assert vm.get(102) == 12
+@pytest.mark.stage5
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("vector_sqrt_1.csv", [0, 1, 2, 3, 4, 5, 6]),
+        ("vector_sqrt_2.csv", [7, 8, 9, 10, 11, 12, 13]),
+        ("vector_sqrt_3.csv", [1, 1, 2, 2, 3, 4, 5]),
+    ],
+)
+def test_stage5_vector_sqrt(name, expected):
+    vm = run_prog(name)
+    assert [vm.get(a) for a in range(1000, 1007)] == expected
